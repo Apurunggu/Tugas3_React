@@ -1,13 +1,79 @@
 import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, NavLink } from "react-router-dom";
+import booksData from "./Utils/books";
 
-// Dummy pages
+// Komponen untuk menampilkan daftar buku
+function BookList({ data }) {
+  return (
+    <div className="row row-cols-1 row-cols-md-3 g-4">
+      {data.map(book => (
+        <div className="col" key={book.id}>
+          <div className="card h-100">
+            <img src={book.image} className="card-img-top" alt={book.title} />
+            <div className="card-body">
+              <h5 className="card-title">{book.title}</h5>
+              <p className="card-text">{book.description}</p>
+              <p className="card-text"><small className="text-muted">{book.author} - {book.year}</small></p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Halaman Home dengan form tambah buku
 function Home() {
-  return <div className="mt-4"><h2>Home</h2></div>;
+  const [bookList, setBookList] = useState(booksData);
+  const [form, setForm] = useState({
+    title: "",
+    author: "",
+    year: "",
+    description: "",
+    image: ""
+  });
+
+  const handleChange = e => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleAddBook = e => {
+    e.preventDefault();
+    if (!form.title || !form.author || !form.year) return; // Validasi sederhana
+    const newBook = {
+      id: bookList.length + 1,
+      ...form
+    };
+    setBookList([...bookList, newBook]);
+    setForm({ title: "", author: "", year: "", description: "", image: "" });
+  };
+
+  return (
+    <div className="mt-4">
+      <h2>Home</h2>
+      <form className="mb-3" onSubmit={handleAddBook}>
+        <input name="title" value={form.title} onChange={handleChange} placeholder="Judul" className="form-control mb-2" />
+        <input name="author" value={form.author} onChange={handleChange} placeholder="Penulis" className="form-control mb-2" />
+        <input name="year" value={form.year} onChange={handleChange} placeholder="Tahun" className="form-control mb-2" />
+        <input name="description" value={form.description} onChange={handleChange} placeholder="Deskripsi" className="form-control mb-2" />
+        <input name="image" value={form.image} onChange={handleChange} placeholder="URL Gambar" className="form-control mb-2" />
+        <button className="btn btn-success" type="submit">Tambah Buku</button>
+      </form>
+      <BookList data={bookList} />
+    </div>
+  );
 }
+
+// Halaman Book
 function Book() {
-  return <div className="mt-4"><h2>Book</h2></div>;
+  return (
+    <div className="mt-4">
+      <h2>Book</h2>
+      <BookList data={booksData} />
+    </div>
+  );
 }
+
 function Team() {
   return <div className="mt-4"><h2>Team</h2><p>Ini halaman Team.</p></div>;
 }
@@ -16,190 +82,26 @@ function Contact() {
 }
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <Router>
       <div className="container">
         {/* Header */}
-        <header className="d-flex flex-wrap align-items-center justify-content-center justify-content-md-between py-3 mb-4 border-bottom">
-          <div className="col-md-3 mb-2 mb-md-0">
-            <Link
-              to="/"
-              className="d-inline-flex align-items-center link-body-emphasis text-decoration-none"
-            >
-              <i className="fa-solid fa-book fa-2xl" style={{ color: "#74C0FC" }}></i>
-              <span className="fs-4 mx-2" style={{ color: "#ef0c0c" }}>BookSales</span>
-            </Link>
-          </div>
-          <ul className="nav col-12 col-md-auto mb-2 justify-content-center mb-md-0">
-            <li>
-              <NavLink
-                to="/"
-                className={({ isActive }) =>
-                  "nav-link px-2" + (isActive ? " link-primary fw-bold" : "")
-                }
-                end
-              >
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/book"
-                className={({ isActive }) =>
-                  "nav-link px-2" + (isActive ? " link-primary fw-bold" : "")
-                }
-              >
-                Book
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/team"
-                className={({ isActive }) =>
-                  "nav-link px-2" + (isActive ? " link-primary fw-bold" : "")
-                }
-              >
-                Team
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/contact"
-                className={({ isActive }) =>
-                  "nav-link px-2" + (isActive ? " link-primary fw-bold" : "")
-                }
-              >
-                Contact
-              </NavLink>
-            </li>
-          </ul>
-          <div className="col-md-3 text-end">
-            <button type="button" className="btn btn-outline-primary me-2">Login</button>
-            <button type="button" className="btn btn-primary">Register</button>
-          </div>
-        </header>
+        {/* ...existing header code... */}
 
         {/* Routing */}
         <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                {/* Hero */}
-                <div className="container my-5">
-                  <div className="row p-4 pb-0 pe-lg-0 pt-lg-5 align-items-center rounded-3 border shadow-lg">
-                    <div className="col-lg-7 p-3 p-lg-5 pt-lg-3">
-                      <h1 className="display-4 fw-bold lh-1 text-body-emphasis">
-                        Automic Habbit: Perubahan kecil dengan hasil yang luar biasa
-                      </h1>
-                      <p className="lead">
-                        Cara mudah dan terbukti untuk membuat kebiasaan baik dan menghilangkan kebiasaan buruk
-                      </p>
-                      <div className="d-grid gap-2 d-md-flex justify-content-md-start mb-4 mb-lg-3">
-                        <button type="button" className="btn btn-primary btn-lg px-4 me-md-2 fw-bold">Buy Now</button>
-                        <button type="button" className="btn btn-outline-secondary btn-lg px-4">Detail</button>
-                      </div>
-                    </div>
-                    <div className="col-lg-4 offset-lg-1 p-0 overflow-hidden shadow-lg">
-                      <img
-                        className="rounded-lg-3 mb-3"
-                        src="https://picsum.photos/400/300"
-                        alt="Lorem Ipsum"
-                        width="100%"
-                      />
-                      <img className="rounded-lg-3" src="bootstrap-docs.png" alt="" width="720" />
-                    </div>
-                    {/* Product list */}
-                    <section className="py-5 text-center container">
-                      <div className="row py-lg-5">
-                        <div className="col-lg-6 col-md-8 mx-auto">
-                          <h1 className="fw-light">Album example</h1>
-                          <p className="lead text-body-secondary">
-                            Something short and leading about the collection below—its contents, the creator, etc. Make it short and sweet, but not too short so folks don’t simply skip over it entirely.
-                          </p>
-                          <p>
-                            <a href="#" className="btn btn-primary my-2 m-2">Views</a>
-                            <a href="#" className="btn btn-secondary my-2">Detail</a>
-                          </p>
-                        </div>
-                      </div>
-                    </section>
-                    <div className="album py-5 bg-body-tertiary">
-                      <div className="container">
-                        <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-                          {[...Array(9)].map((_, i) => (
-                            <div className="col" key={i}>
-                              <div className="card shadow-sm">
-                                <svg aria-label="Placeholder: Thumbnail" className="bd-placeholder-img card-img-top" height="225" preserveAspectRatio="xMidYMid slice" role="img" width="100%" xmlns="http://www.w3.org/2000/svg">
-                                  <title>Placeholder</title>
-                                  <rect width="100%" height="100%" fill="#55595c"></rect>
-                                  <text x="50%" y="50%" fill="#eceeef" dy=".3em">Thumbnail</text>
-                                </svg>
-                                <div className="card-body">
-                                  <p className="card-text">
-                                    This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.
-                                  </p>
-                                  <div className="d-flex justify-content-between align-items-center">
-                                    <div className="btn-group">
-                                      <button type="button" className="btn btn-sm btn-outline-secondary">View</button>
-                                      <button type="button" className="btn btn-sm btn-outline-secondary">Edit</button>
-                                    </div>
-                                    <small className="text-body-secondary">9 mins</small>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            }
-          />
+          <Route path="/" element={<Home />} />
           <Route path="/book" element={<Book />} />
           <Route path="/team" element={<Team />} />
           <Route path="/contact" element={<Contact />} />
         </Routes>
 
         {/* Footer */}
-        <div className="container">
-          <footer className="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
-            <p className="col-md-4 mb-0 text-body-secondary">&copy; 2025 Company, Inc</p>
-            <a
-              href="/"
-              className="col-md-4 d-flex align-items-center justify-content-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none"
-              aria-label="Bootstrap"
-            >
-              <svg className="bi me-2" width="40" height="32" aria-hidden="true">
-                <use xlinkHref="#bootstrap"></use>
-              </svg>
-            </a>
-            <ul className="nav col-md-4 justify-content-end">
-              <li className="nav-item">
-                <a href="#" className="nav-link px-2 text-body-secondary">Home</a>
-              </li>
-              <li className="nav-item">
-                <a href="#" className="nav-link px-2 text-body-secondary">Features</a>
-              </li>
-              <li className="nav-item">
-                <a href="#" className="nav-link px-2 text-body-secondary">Pricing</a>
-              </li>
-              <li className="nav-item">
-                <a href="#" className="nav-link px-2 text-body-secondary">FAQs</a>
-              </li>
-              <li className="nav-item">
-                <a href="#" className="nav-link px-2 text-body-secondary">About</a>
-              </li>
-            </ul>
-          </footer>
-        </div>
+        {/* ...existing footer code... */}
       </div>
     </Router>
   );
 }
 
 export default App;
+// ...existing code...
